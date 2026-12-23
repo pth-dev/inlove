@@ -122,7 +122,7 @@ export async function createPhotoRecordAction(input: {
     senderId: user.id,
     title: `${senderLabel} vừa gửi ảnh mới`,
     body: cleanCaption ?? "Chạm để xem khoảnh khắc mới trên Inlove",
-    url: "/",
+    url: `/?tab=moments&photo=${inserted.id}`,
     tag: "inlove-photo",
     image: signedThumb || undefined,
   });
@@ -217,7 +217,7 @@ export async function sendReactionAction(input: {
       senderId: user.id,
       title: `${senderLabel} đã thả cảm xúc`,
       body: "Người ấy vừa tương tác với khoảnh khắc của bạn",
-      url: "/",
+      url: `/?tab=moments&photo=${parsed.data.photoId}`,
       tag: "inlove-reaction",
     });
   }
@@ -273,7 +273,7 @@ export async function sendMessageAction(input: {
     senderId: user.id,
     title: `${senderLabel} vừa nhắn tin`,
     body: parsed.data.content.slice(0, 120),
-    url: "/",
+    url: "/?tab=chat",
     tag: "inlove-chat",
   });
 

@@ -9,7 +9,7 @@ Inlove là PWA riêng tư cho **đúng 2 người** (một cặp đôi): chia s�
 ## Sản phẩm
 - **Locket-first**: mở app là vào Camera. Thứ tự ưu tiên: Locket (chụp/gửi/xem/react ảnh) → Đếm ngày yêu → Kỷ niệm & cài đặt.
 - Ghép đôi bằng **1 link mời dùng 1 lần** (`/join/[token]`). Đăng nhập bằng **Google** (Supabase Auth).
-- Toàn bộ UI bằng **tiếng Việt**, mobile-first (360–430px), chỉ theme tối ở MVP.
+- Toàn bộ UI bằng **tiếng Việt**, mobile-first (360–430px), hỗ trợ **Dark Mode (`#171413` Warm Espresso)** và **Light Mode (`#FAF8F5` Warm Paper)** theo quy tắc màu **60–30–10**.
 - Không bao giờ để lộ dữ liệu ra ngoài couple: mọi bảng & bucket Supabase bật RLS theo `couple_id`.
 
 ## Tech stack
@@ -28,8 +28,8 @@ Inlove là PWA riêng tư cho **đúng 2 người** (một cặp đôi): chia s�
 
 ## Quy ước
 - Component `PascalCase.tsx`, named export, 1 component/file; hook `useXxx.ts`; alias `@/*` → `src/*`.
-- **Không hardcode màu/radius** — chỉ dùng token (`bg-surface`, `text-love`, `rounded-photo`...). Xem `.agents/rules/design-system.md`.
-- Vàng (`accent`) = hành động chính; hồng (`love`) = tình yêu. Tối đa 1 nút vàng nổi bật mỗi màn hình.
+- **Không hardcode màu/radius** — chỉ dùng semantic token (`bg-canvas`, `bg-surface`, `bg-surface-high`, `text-ink`, `bg-primary`, `border-secondary`, `bg-online`, `rounded-frame`...). Xem `.agents/rules/design-system.md`.
+- Terracotta Rose (`primary`) = 1 CTA chính/màn, tab active, tim & đếm ngày yêu, tin nhắn đi; Warm Honey (`secondary`) = vòng nút chụp Locket, nút Camera, cột mốc sắp tới & mã ghép đôi; Soft Sage (`online`) = chấm Online & hoàn thành Bucket List.
 - Vùng chạm ≥ 44px, tôn trọng safe-area và `prefers-reduced-motion`.
 - Trước khi báo xong: `npm run lint`, `npm run test`, `npm run build` đều phải pass.
 

@@ -7,10 +7,10 @@ const pillVariants = cva(
   {
     variants: {
       tone: {
-        default: "bg-surface text-text",
-        love: "bg-surface text-text",
-        accent: "bg-accent text-accent-fg",
-        overlay: "bg-overlay text-text backdrop-blur-md",
+        default: "bg-surface border border-line text-ink",
+        love: "bg-primary-soft text-primary",
+        accent: "bg-secondary-soft text-secondary",
+        overlay: "bg-overlay text-primary-fg backdrop-blur-md",
       },
     },
     defaultVariants: {

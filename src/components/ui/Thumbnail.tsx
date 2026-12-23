@@ -26,9 +26,9 @@ export function Thumbnail({
       type={interactive ? "button" : undefined}
       onClick={onClick}
       className={cn(
-        "relative aspect-square w-full overflow-hidden rounded-thumb bg-surface border border-border text-text-muted flex items-center justify-center",
+        "relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-thumb border border-line bg-surface text-ink-sec",
         interactive &&
-          "cursor-pointer transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+          "cursor-pointer transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
         className,
       )}
     >
@@ -45,17 +45,17 @@ export function Thumbnail({
       )}
 
       {src && label ? (
-        <span className="absolute top-1 left-1 rounded-full bg-overlay px-1.5 py-0.5 text-[10px] font-semibold text-text tabular-nums">
+        <span className="absolute top-1 left-1 rounded-full bg-overlay px-1.5 py-0.5 text-[10px] font-semibold text-primary-fg tabular-nums">
           {label}
         </span>
       ) : null}
 
       {hasReaction ? (
         <span
-          className="absolute right-1 bottom-1 flex size-4 items-center justify-center rounded-full bg-bg/80"
-          aria-label="Có reaction"
+          className="absolute right-1 bottom-1 flex size-4 items-center justify-center rounded-full bg-canvas/85"
+          aria-label="Có cảm xúc"
         >
-          <Heart className="size-2.5 fill-love text-love" strokeWidth={2} />
+          <Heart className="size-2.5 fill-primary text-primary" strokeWidth={2} />
         </span>
       ) : null}
     </Tag>

@@ -2,8 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, LogIn, Mail, User, UserPlus } from "lucide-react";
-import { Button, Input, SegmentedControl } from "@/components/ui";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  LocketEyeIcon,
+  LocketEyeOffIcon,
+} from "@/components/icons/LocketIcons";
+import { Button, Input } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 
 export interface EmailAuthFormProps {
@@ -20,6 +24,7 @@ export function EmailAuthForm({
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,12 +34,12 @@ export function EmailAuthForm({
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || password.length < 6) {
-      setError("Vui lòng nhập email hợp lệ và mật khẩu từ 6 ký tự.");
+      setError("Nhập email hợp lệ và mật khẩu từ 6 ký tự.");
       return;
     }
 
     if (mode === "signup" && !displayName.trim()) {
-      setError("Vui lòng nhập tên hiển thị của bạn.");
+      setError("Nhập tên hiển thị của bạn.");
       return;
     }
 
@@ -61,7 +66,7 @@ export function EmailAuthForm({
 
         if (!data.session) {
           setError(
-            "Tài khoản đã tạo nhưng chưa có phiên đăng nhập. Hãy tắt mục Confirm email trong Supabase Authentication -> Providers -> Email.",
+            "Chưa có phiên đăng nhập. Hãy tắt Confirm email trong Supabase.",
           );
           setLoading(false);
           return;
@@ -89,39 +94,35 @@ export function EmailAuthForm({
       setError(
         err instanceof Error
           ? err.message
-          : "Không thể kết nối Supabase. Vui lòng thử lại.",
+          : "Không thể kết nối. Vui lòng thử lại.",
       );
       setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-2.5">
-      <div className="flex justify-center">
-        <SegmentedControl
-          value={mode}
-          onChange={(v) => {
-            setMode(v);
-            setError(null);
-          }}
-          options={[
-            { value: "login", label: "Đăng nhập" },
-            { value: "signup", label: "Tạo tài khoản" },
-          ]}
-        />
-      </div>
-
-      {mode === "signup" ? (
-        <Input
-          type="text"
-          value={displayName}
-          onChange={(e) => setDisplayName(e.target.value)}
-          placeholder="Tên của bạn (vd: Minh Anh)"
-          autoComplete="name"
-          disabled={disabled || loading}
-          leftIcon={<User className="size-4" strokeWidth={2} />}
-        />
-      ) : null}
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
+      <AnimatePresence initial={false}>
+        {mode === "signup" ? (
+          <motion.div
+            key="name-field"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ type: "spring", stiffness: 360, damping: 32 }}
+            className="overflow-hidden"
+          >
+            <Input
+              type="text"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              placeholder="Tên của bạn"
+              autoComplete="name"
+              disabled={disabled || loading}
+            />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       <Input
         type="email"
@@ -130,39 +131,60 @@ export function EmailAuthForm({
         placeholder="Email"
         autoComplete="email"
         disabled={disabled || loading}
-        leftIcon={<Mail className="size-4" strokeWidth={2} />}
       />
 
       <Input
-        type="password"
+        type={showPassword ? "text" : "password"}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        placeholder="Mật khẩu (tối thiểu 6 ký tự)"
+        placeholder="Mật khẩu"
         autoComplete={mode === "signup" ? "new-password" : "current-password"}
         disabled={disabled || loading}
-        leftIcon={<Lock className="size-4" strokeWidth={2} />}
+        rightSlot={
+          <button
+            type="button"
+            aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+            onClick={() => setShowPassword((v) => !v)}
+            className="flex size-8 items-center justify-center rounded-full text-text-muted hover:text-text cursor-pointer"
+          >
+            {showPassword ? (
+              <LocketEyeOffIcon className="size-5" />
+            ) : (
+              <LocketEyeIcon className="size-5" />
+            )}
+          </button>
+        }
       />
 
       {error ? (
-        <p className="text-center text-caption text-danger">{error}</p>
+        <p className="px-1 text-center text-caption text-danger">{error}</p>
       ) : null}
 
-      <Button
-        type="submit"
-        size="lg"
-        fullWidth
-        loading={loading}
-        disabled={disabled}
-        icon={
-          mode === "signup" ? (
-            <UserPlus className="size-5" strokeWidth={2} />
-          ) : (
-            <LogIn className="size-5" strokeWidth={2} />
-          )
-        }
-      >
-        {mode === "signup" ? "Tạo tài khoản" : "Đăng nhập"}
-      </Button>
+      <div className="pt-1">
+        <Button
+          type="submit"
+          size="lg"
+          fullWidth
+          loading={loading}
+          disabled={disabled}
+        >
+          {mode === "signup" ? "Tạo tài khoản" : "Đăng nhập"}
+        </Button>
+      </div>
+
+      <p className="pt-2 text-center text-body-sm text-text-muted">
+        {mode === "login" ? "Chưa có tài khoản? " : "Đã có tài khoản? "}
+        <button
+          type="button"
+          onClick={() => {
+            setMode((m) => (m === "login" ? "signup" : "login"));
+            setError(null);
+          }}
+          className="font-bold text-accent hover:underline cursor-pointer"
+        >
+          {mode === "login" ? "Tạo tài khoản" : "Đăng nhập"}
+        </button>
+      </p>
     </form>
   );
 }

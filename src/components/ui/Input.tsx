@@ -17,16 +17,16 @@ export function Input({
   return (
     <div
       className={cn(
-        "flex min-h-[52px] w-full items-center gap-2.5 rounded-[18px] bg-surface px-4 transition-colors focus-within:bg-surface-2",
+        "flex min-h-12 w-full items-center gap-2.5 rounded-2xl border border-line bg-surface-high px-4 transition-colors focus-within:border-line-strong",
         containerClassName,
       )}
     >
       {leftIcon ? (
-        <span className="shrink-0 text-text-muted">{leftIcon}</span>
+        <span className="shrink-0 text-ink-sec">{leftIcon}</span>
       ) : null}
       <input
         className={cn(
-          "w-full bg-transparent text-body-sm text-text placeholder:text-text-subtle focus:outline-none",
+          "w-full bg-transparent text-body-sm text-ink placeholder:text-ink-tert focus:outline-none",
           className,
         )}
         {...props}

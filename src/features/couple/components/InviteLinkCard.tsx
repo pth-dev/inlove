@@ -2,7 +2,14 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Heart, LogOut, RefreshCw, Share2 } from "lucide-react";
+import {
+  LocketCheckIcon,
+  LocketCopyIcon,
+  LocketFlipIcon,
+  LocketHeartIcon,
+  LocketLogoutIcon,
+  LocketShareIcon,
+} from "@/components/icons/LocketIcons";
 import { Button, IconButton, Pill } from "@/components/ui";
 import {
   regenerateInviteAction,
@@ -165,11 +172,13 @@ export function InviteLinkCard({
       <div className="flex shrink-0 flex-col items-center gap-2 text-center">
         <Pill tone="default">Đã đăng nhập • {displayName}</Pill>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
+          <span className="flex size-8 items-center justify-center rounded-[10px] bg-accent text-accent-fg">
+            <LocketHeartIcon className="size-4" />
+          </span>
           <span className="text-title-lg font-extrabold tracking-tight text-text">
             Inlove
           </span>
-          <Heart className="size-6 fill-love text-love" strokeWidth={2} />
         </div>
       </div>
 
@@ -191,8 +200,8 @@ export function InviteLinkCard({
               className="size-full object-cover"
             />
           </div>
-          <span className="absolute flex size-11 items-center justify-center rounded-full border border-love/40 bg-love-soft shadow-glow-love">
-            <Heart className="size-5 fill-love text-love" strokeWidth={2} />
+          <span className="absolute flex size-11 items-center justify-center rounded-full bg-accent text-accent-fg">
+            <LocketHeartIcon className="size-5" />
           </span>
         </div>
 
@@ -205,19 +214,19 @@ export function InviteLinkCard({
           </p>
         </div>
 
-        <div className="flex w-full items-center justify-between gap-2 rounded-full border border-border bg-surface py-1.5 pr-1.5 pl-4">
+        <div className="flex w-full items-center justify-between gap-2 rounded-full bg-surface py-1.5 pr-1.5 pl-4">
           <span className="truncate text-body-sm font-medium text-text">
             {displayUrl}
           </span>
           <IconButton
             label={copied ? "Đã sao chép link" : "Sao chép link mời"}
             onClick={handleCopy}
-            variant="surface"
+            variant="ghost"
             icon={
               copied ? (
-                <Check className="size-5 text-success" strokeWidth={2} />
+                <LocketCheckIcon className="size-5 text-success" />
               ) : (
-                <Copy className="size-5" strokeWidth={2} />
+                <LocketCopyIcon className="size-5" />
               )
             }
           />
@@ -233,7 +242,7 @@ export function InviteLinkCard({
           size="lg"
           fullWidth
           onClick={handleShare}
-          icon={<Share2 className="size-5" strokeWidth={2} />}
+          icon={<LocketShareIcon className="size-5" />}
         >
           {copied ? "Đã sao chép link" : "Chia sẻ link"}
         </Button>
@@ -244,7 +253,7 @@ export function InviteLinkCard({
             fullWidth
             loading={isPending}
             onClick={handleRegenerate}
-            icon={<RefreshCw className="size-4" strokeWidth={2} />}
+            icon={<LocketFlipIcon className="size-4" />}
           >
             Tạo link mới
           </Button>
@@ -252,7 +261,7 @@ export function InviteLinkCard({
             variant="ghost"
             fullWidth
             onClick={() => startTransition(() => signOutAction())}
-            icon={<LogOut className="size-4" strokeWidth={2} />}
+            icon={<LocketLogoutIcon className="size-4" />}
           >
             Đăng xuất
           </Button>

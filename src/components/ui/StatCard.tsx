@@ -10,14 +10,12 @@ export function StatCard({ value, label, className }: StatCardProps) {
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-card bg-surface border border-border px-2 py-2 text-center",
+        "flex flex-col items-center justify-center rounded-card border border-line bg-surface px-2.5 py-2.5 text-center",
         className,
       )}
     >
-      <span className="text-body font-bold text-text tabular-nums">
-        {value}
-      </span>
-      <span className="text-caption text-text-muted">{label}</span>
+      <span className="text-body font-bold text-ink tabular-nums">{value}</span>
+      <span className="text-caption text-ink-sec">{label}</span>
     </div>
   );
 }

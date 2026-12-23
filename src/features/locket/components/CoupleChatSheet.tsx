@@ -2,7 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, type PanInfo } from "framer-motion";
-import { CircleDot, MessageCircle, Send, X } from "lucide-react";
+import {
+  LocketChatIcon,
+  LocketCloseIcon,
+  LocketSendIcon,
+} from "@/components/icons/LocketIcons";
 import { AppShell, TopBar } from "@/components/layout";
 import { Avatar, EmptyState, IconButton, Input } from "@/components/ui";
 import type {
@@ -93,7 +97,7 @@ export function CoupleChatSheet({
               <IconButton
                 label="Đóng khung trò chuyện"
                 onClick={onClose}
-                icon={<X className="size-5" strokeWidth={2} />}
+                icon={<LocketCloseIcon className="size-5" />}
               />
             }
             center={
@@ -122,9 +126,10 @@ export function CoupleChatSheet({
           {messages.length === 0 ? (
             <div className="flex h-full items-center justify-center">
               <EmptyState
-                icon={<MessageCircle className="size-6" strokeWidth={2} />}
+                icon={<LocketChatIcon className="size-6" />}
                 title="Chưa có tin nhắn nào"
                 description={`Trả lời một khoảnh khắc hoặc nhắn trực tiếp cho ${partner.displayName}.`}
+                className="border-0 bg-surface"
               />
             </div>
           ) : (
@@ -163,9 +168,7 @@ export function CoupleChatSheet({
                             />
                           ) : null}
                           {quoted.photo.mediaType === "live_video" ? (
-                            <span className="absolute right-0.5 bottom-0.5 flex size-4 items-center justify-center rounded-full bg-overlay text-love">
-                              <CircleDot className="size-2.5" strokeWidth={2.5} />
-                            </span>
+                            <span className="absolute right-1 bottom-1 size-2 rounded-full bg-accent" />
                           ) : null}
                         </span>
                         <span className="min-w-0">
@@ -214,6 +217,7 @@ export function CoupleChatSheet({
             onChange={(e) => setText(e.target.value)}
             placeholder={`Nhắn cho ${partner.displayName}...`}
             disabled={sending}
+            containerClassName="rounded-full min-h-12"
             rightSlot={
               <button
                 type="submit"
@@ -221,7 +225,7 @@ export function CoupleChatSheet({
                 disabled={sending || !text.trim()}
                 className="flex size-9 items-center justify-center rounded-full bg-accent text-accent-fg transition-transform active:scale-95 disabled:opacity-50 cursor-pointer"
               >
-                <Send className="size-4" strokeWidth={2} />
+                <LocketSendIcon className="size-4" />
               </button>
             }
           />

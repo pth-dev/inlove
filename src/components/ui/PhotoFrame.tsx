@@ -19,7 +19,7 @@ export function PhotoFrame({
   return (
     <div
       className={cn(
-        "relative aspect-square w-full max-w-[min(100%,50dvh)] shrink-0 overflow-hidden rounded-photo bg-surface",
+        "relative aspect-square w-full max-w-[min(100%,48dvh)] shrink-0 overflow-hidden rounded-frame border border-line bg-surface",
         className,
       )}
     >
@@ -37,7 +37,7 @@ export function PhotoFrame({
 
       {caption ? (
         <div className="pointer-events-none absolute inset-x-4 bottom-4 flex justify-center">
-          <span className="max-w-full truncate rounded-full bg-overlay px-4 py-1.5 text-body-sm font-medium text-text backdrop-blur-md">
+          <span className="max-w-full truncate rounded-full bg-overlay px-4 py-1.5 text-body-sm font-medium text-primary-fg backdrop-blur-md">
             {caption}
           </span>
         </div>

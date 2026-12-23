@@ -1,3 +1,5 @@
+import { applyFilterToCanvas, type CameraFilterId } from "./filters";
+
 export type ZoomLevel = "0.5x" | "1x" | "2x";
 
 export interface CompressedImageResult {
@@ -104,7 +106,13 @@ export function drawVideoSquareFrame(
  */
 export async function captureVideoSquare(
   video: HTMLVideoElement,
-  options?: { mirror?: boolean; zoom?: number; maxSize?: number; quality?: number },
+  options?: {
+    mirror?: boolean;
+    zoom?: number;
+    maxSize?: number;
+    quality?: number;
+    filterId?: CameraFilterId;
+  },
 ): Promise<CompressedImageResult> {
   const vw = video.videoWidth;
   const vh = video.videoHeight;
@@ -133,6 +141,10 @@ export async function captureVideoSquare(
     zoomScale,
   });
 
+  if (options?.filterId && options.filterId !== "original") {
+    applyFilterToCanvas(ctx, targetSize, targetSize, options.filterId);
+  }
+
   return encodeCanvas(canvas, quality);
 }
 
@@ -141,7 +153,7 @@ export async function captureVideoSquare(
  */
 export async function compressFileSquare(
   file: Blob,
-  options?: { maxSize?: number; quality?: number },
+  options?: { maxSize?: number; quality?: number; filterId?: CameraFilterId },
 ): Promise<CompressedImageResult> {
   const maxSize = options?.maxSize ?? 1080;
   const quality = options?.quality ?? 0.82;
@@ -171,6 +183,9 @@ export async function compressFileSquare(
     }
 
     ctx.drawImage(img, sx, sy, cropSide, cropSide, 0, 0, targetSize, targetSize);
+    if (options?.filterId && options.filterId !== "original") {
+      applyFilterToCanvas(ctx, targetSize, targetSize, options.filterId);
+    }
     return await encodeCanvas(canvas, quality);
   } finally {
     URL.revokeObjectURL(bitmapUrl);

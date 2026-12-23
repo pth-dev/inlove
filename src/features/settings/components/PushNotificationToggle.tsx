@@ -118,15 +118,15 @@ export function PushNotificationToggle() {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-card bg-text/[0.06] p-3.5 backdrop-blur-md">
+    <div className="flex flex-col gap-2 rounded-card border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {status === "enabled" ? (
-            <Bell className="size-4 text-accent" strokeWidth={2} />
+            <Bell className="size-4 text-online" strokeWidth={2} />
           ) : (
-            <BellOff className="size-4 text-text-muted" strokeWidth={2} />
+            <BellOff className="size-4 text-ink-sec" strokeWidth={2} />
           )}
-          <span className="text-body-sm font-bold text-text">
+          <span className="text-body-sm font-semibold text-ink">
             Thông báo đẩy (PWA)
           </span>
         </div>
@@ -152,7 +152,7 @@ export function PushNotificationToggle() {
         ) : null}
       </div>
 
-      <p className="text-caption text-text-muted">
+      <p className="text-caption text-ink-sec">
         {status === "unconfigured"
           ? "Chưa cấu hình VAPID key trong biến môi trường. Sau khi deploy HTTPS và thêm VAPID key, bạn có thể bật thông báo tại đây."
           : status === "unsupported"
@@ -161,7 +161,7 @@ export function PushNotificationToggle() {
       </p>
 
       {message ? (
-        <p className="text-caption font-medium text-accent">{message}</p>
+        <p className="text-caption font-medium text-primary">{message}</p>
       ) : null}
     </div>
   );

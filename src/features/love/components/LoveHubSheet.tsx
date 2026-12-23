@@ -8,21 +8,24 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import { motion, type PanInfo } from "framer-motion";
 import {
-  Calendar,
-  Camera,
-  Check,
-  Heart,
-  Image as ImageIcon,
-  Pencil,
-  Plus,
-  Repeat,
-  Sparkles,
-  Trash2,
-  User,
-  X,
-} from "lucide-react";
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type PanInfo,
+} from "framer-motion";
+import {
+  LocketCalendarIcon,
+  LocketCameraIcon,
+  LocketCheckIcon,
+  LocketCloseIcon,
+  LocketEditIcon,
+  LocketGalleryIcon,
+  LocketHeartIcon,
+  LocketPlusIcon,
+  LocketRepeatIcon,
+  LocketTrashIcon,
+} from "@/components/icons/LocketIcons";
 import { AppShell, TopBar } from "@/components/layout";
 import {
   Avatar,
@@ -37,8 +40,6 @@ import {
   updateLoveStartDateAction,
   updateMyProfileAction,
 } from "@/features/love/actions";
-import { LoveWaveOrb } from "@/features/love/components/LoveWaveOrb";
-import { PushNotificationToggle } from "@/features/settings/components/PushNotificationToggle";
 import {
   calculateAge,
   calculateLoveDuration,
@@ -47,6 +48,7 @@ import {
   getNextMilestone,
   getZodiacFromIso,
 } from "@/features/love/lib/love-math";
+import { PushNotificationToggle } from "@/features/settings/components/PushNotificationToggle";
 import { compressFileSquare } from "@/lib/image/compress";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
@@ -133,7 +135,9 @@ export function LoveHubSheet({
   onClose,
 }: LoveHubSheetProps) {
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
   const [tab, setTab] = useState<"counter" | "memories">(initialTab);
+  const [counterMode, setCounterMode] = useState<"days" | "clock">("days");
   const [editing, setEditing] = useState(false);
 
   const [nowMs, setNowMs] = useState<number>(() => Date.parse(serverNowIso));
@@ -155,7 +159,7 @@ export function LoveHubSheet({
   const [editError, setEditError] = useState<string | null>(null);
   const [editSuccess, setEditSuccess] = useState(false);
 
-  // State form thêm kỷ niệm (có chọn ảnh trực tiếp từ kho Locket)
+  // State form thêm kỷ niệm
   const [showAddMilestone, setShowAddMilestone] = useState(false);
   const [mTitle, setMTitle] = useState("");
   const [mDate, setMDate] = useState(serverNowIso.slice(0, 10));
@@ -176,10 +180,12 @@ export function LoveHubSheet({
     [duration.totalDays],
   );
 
-  // Tiến trình tới mốc kỷ niệm tiếp theo để điều chỉnh mực sóng nước
-  const orbProgress = useMemo(() => {
-    if (standardNext.targetDays <= 0) return 0.35;
-    return Math.min(1, duration.totalDays / standardNext.targetDays);
+  const progressPercent = useMemo(() => {
+    if (standardNext.targetDays <= 0) return 0;
+    return Math.min(
+      100,
+      Math.max(4, Math.round((duration.totalDays / standardNext.targetDays) * 100)),
+    );
   }, [duration.totalDays, standardNext.targetDays]);
 
   const upcomingBanner = useMemo(() => {
@@ -199,12 +205,11 @@ export function LoveHubSheet({
 
     return {
       label: bestLabel,
-      subtitle: bestDays === 0 ? "Chính là hôm nay" : `Còn ${bestDays} ngày`,
+      subtitle: bestDays === 0 ? "Hôm nay" : `Còn ${bestDays} ngày`,
     };
   }, [standardNext, milestones, nowDate]);
 
-  // Nền ambient mờ dịu lấy từ ảnh Locket mới nhất của 2 người
-  const ambientBackdropUrl = locketPhotos[0]?.signedUrl ?? null;
+  const pad = (n: number) => String(n).padStart(2, "0");
 
   const handleDragEnd = (
     _event: MouseEvent | TouchEvent | PointerEvent,
@@ -347,22 +352,6 @@ export function LoveHubSheet({
       transition={{ type: "spring", stiffness: 340, damping: 34, mass: 0.9 }}
       className="fixed inset-0 z-40 h-dvh w-full overflow-hidden bg-bg"
     >
-      {/* Nền ambient mờ ấm áp lấy từ ảnh Locket mới nhất của hai bạn */}
-      {ambientBackdropUrl ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={ambientBackdropUrl}
-            alt=""
-            className="size-full scale-125 object-cover opacity-25 blur-3xl"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-bg/70 via-bg/80 to-bg" />
-        </div>
-      ) : null}
-
       <input
         ref={avatarInputRef}
         type="file"
@@ -371,8 +360,7 @@ export function LoveHubSheet({
         className="hidden"
       />
 
-      <AppShell className="relative z-10 justify-between gap-2 bg-transparent px-4">
-        {/* Thanh grabber kéo xuống để đóng chuẩn iOS */}
+      <AppShell className="justify-between gap-2 px-4">
         <motion.div
           drag="y"
           dragConstraints={{ top: 0, bottom: 160 }}
@@ -382,32 +370,32 @@ export function LoveHubSheet({
           className="flex shrink-0 flex-col gap-2"
         >
           <div className="flex justify-center pt-1 pb-0.5 cursor-grab active:cursor-grabbing">
-            <span className="h-1 w-10 rounded-full bg-text/25" />
+            <span className="h-1 w-10 rounded-full bg-surface-2" />
           </div>
 
           <TopBar
             className="py-0.5"
             left={
               <IconButton
-                label="Đóng đếm ngày yêu"
+                label="Đóng"
                 onClick={onClose}
-                icon={<X className="size-5" strokeWidth={2} />}
+                icon={<LocketCloseIcon className="size-5" />}
               />
             }
             center={
               <h1 className="text-title text-text">
-                {editing ? "Hồ sơ của bạn" : "Inlove"}
+                {editing ? "Hồ sơ" : "Inlove"}
               </h1>
             }
             right={
               <IconButton
-                label={editing ? "Quay lại" : "Chỉnh ngày yêu và hồ sơ"}
+                label={editing ? "Quay lại" : "Chỉnh sửa hồ sơ và ngày yêu"}
                 variant={editing ? "love" : "surface"}
                 onClick={() => {
                   setEditing((v) => !v);
                   setEditError(null);
                 }}
-                icon={<Pencil className="size-4" strokeWidth={2} />}
+                icon={<LocketEditIcon className="size-4" />}
               />
             }
           />
@@ -446,8 +434,8 @@ export function LoveHubSheet({
                     size="xl"
                     ring="love"
                   />
-                  <span className="absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full bg-accent text-accent-fg shadow-glow-accent">
-                    <Camera className="size-4" strokeWidth={2} />
+                  <span className="absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full bg-accent text-accent-fg">
+                    <LocketCameraIcon className="size-4" />
                   </span>
                 </button>
                 <span className="text-caption text-text-muted">
@@ -467,7 +455,7 @@ export function LoveHubSheet({
                   type="date"
                   value={editLoveDate}
                   onChange={(e) => setEditLoveDate(e.target.value)}
-                  leftIcon={<Heart className="size-4 text-love" />}
+                  leftIcon={<LocketHeartIcon className="size-4 text-love" />}
                 />
               </label>
 
@@ -481,19 +469,18 @@ export function LoveHubSheet({
                   value={editNickname}
                   onChange={(e) => setEditNickname(e.target.value)}
                   placeholder="Nhập biệt danh..."
-                  leftIcon={<User className="size-4" />}
                 />
               </label>
 
               <label className="flex flex-col gap-1">
                 <span className="px-2 text-caption font-semibold text-text-muted">
-                  Ngày sinh (tự tính tuổi &amp; cung hoàng đạo)
+                  Ngày sinh
                 </span>
                 <Input
                   type="date"
                   value={editBirthday}
                   onChange={(e) => setEditBirthday(e.target.value)}
-                  leftIcon={<Calendar className="size-4" />}
+                  leftIcon={<LocketCalendarIcon className="size-4" />}
                 />
               </label>
 
@@ -512,67 +499,176 @@ export function LoveHubSheet({
                 size="lg"
                 fullWidth
                 loading={savingEdit}
-                icon={<Check className="size-5" strokeWidth={2} />}
+                icon={<LocketCheckIcon className="size-5" />}
               >
                 Lưu thay đổi
               </Button>
             </div>
           </form>
         ) : tab === "counter" ? (
-          /* ==================== TAB 1: ĐẾM NGÀY YÊU CHUẨN INLOVE (KHÔNG BOX DASHBOARD) ==================== */
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-between py-2">
-            <AvatarPair
-              compact
-              className="shrink-0"
-              left={{
-                name: currentUser.nickname || currentUser.displayName,
-                src: currentUser.avatarUrl,
-                meta: buildPersonMeta(currentUser.birthday, nowDate),
-              }}
-              right={{
-                name: partner.nickname || partner.displayName,
-                src: partner.avatarUrl,
-                meta: buildPersonMeta(partner.birthday, nowDate),
-              }}
-            />
+          /* ==================== TAB 1: THẺ ĐẾM NGÀY CHUẨN LOCKET WIDGET ==================== */
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 py-2">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.985 }}
+              onClick={() =>
+                setCounterMode((m) => (m === "days" ? "clock" : "days"))
+              }
+              aria-label="Chạm để đổi giữa tổng số ngày và đồng hồ chi tiết"
+              className="flex w-full flex-col items-center justify-between gap-6 rounded-[40px] bg-surface px-6 py-7 text-center cursor-pointer select-none"
+            >
+              <AvatarPair
+                compact
+                left={{
+                  name: currentUser.nickname || currentUser.displayName,
+                  src: currentUser.avatarUrl,
+                  meta: buildPersonMeta(currentUser.birthday, nowDate),
+                }}
+                right={{
+                  name: partner.nickname || partner.displayName,
+                  src: partner.avatarUrl,
+                  meta: buildPersonMeta(partner.birthday, nowDate),
+                }}
+              />
 
-            {/* Quả cầu sóng nước dập dềnh — chạm để đổi sang đồng hồ từng giây */}
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
-              <LoveWaveOrb duration={duration} progress={orbProgress} />
-              <span className="text-[11px] font-medium text-text-muted/80">
-                Chạm quả cầu để xem đồng hồ từng giây
-              </span>
-            </div>
+              {/* Quả cầu Sóng Nước InLove mượt mà theo tông Locket OLED */}
+              <div className="relative flex size-52 shrink-0 flex-col items-center justify-center overflow-hidden rounded-full bg-bg">
+                <div
+                  aria-hidden="true"
+                  style={{
+                    top: `${Math.round((1 - Math.max(0.24, Math.min(0.76, progressPercent / 100))) * 100)}%`,
+                  }}
+                  className="pointer-events-none absolute inset-x-0 bottom-0 transition-[top] duration-700 ease-out"
+                >
+                  <div
+                    className={cn(
+                      "absolute -top-3.5 left-0 flex h-7 w-[200%]",
+                      !prefersReducedMotion && "animate-wave-slow",
+                    )}
+                  >
+                    <svg
+                      viewBox="0 0 200 24"
+                      preserveAspectRatio="none"
+                      className="h-full w-1/2 fill-love/25"
+                    >
+                      <path d="M0 12 Q 25 2, 50 12 T 100 12 T 150 12 T 200 12 L 200 24 L 0 24 Z" />
+                    </svg>
+                    <svg
+                      viewBox="0 0 200 24"
+                      preserveAspectRatio="none"
+                      className="h-full w-1/2 fill-love/25"
+                    >
+                      <path d="M0 12 Q 25 2, 50 12 T 100 12 T 150 12 T 200 12 L 200 24 L 0 24 Z" />
+                    </svg>
+                  </div>
 
-            {/* Footer thanh thoát — không đóng viền cứng SaaS */}
-            <div className="flex w-full shrink-0 flex-col items-center gap-2 pb-1">
-              <div className="flex w-full items-center justify-between gap-3 rounded-full bg-text/[0.06] px-4 py-2.5 backdrop-blur-md">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <Sparkles
-                    className="size-4 shrink-0 text-accent"
-                    strokeWidth={2}
-                  />
-                  <span className="truncate text-caption font-semibold text-text">
-                    {upcomingBanner.label}
-                  </span>
+                  <div
+                    className={cn(
+                      "absolute -top-2 left-0 flex h-7 w-[200%]",
+                      !prefersReducedMotion && "animate-wave-fast",
+                    )}
+                  >
+                    <svg
+                      viewBox="0 0 200 24"
+                      preserveAspectRatio="none"
+                      className="h-full w-1/2 fill-love/45"
+                    >
+                      <path d="M0 12 Q 25 22, 50 12 T 100 12 T 150 12 T 200 12 L 200 24 L 0 24 Z" />
+                    </svg>
+                    <svg
+                      viewBox="0 0 200 24"
+                      preserveAspectRatio="none"
+                      className="h-full w-1/2 fill-love/45"
+                    >
+                      <path d="M0 12 Q 25 22, 50 12 T 100 12 T 150 12 T 200 12 L 200 24 L 0 24 Z" />
+                    </svg>
+                  </div>
+
+                  <div className="absolute inset-x-0 top-3 bottom-0 bg-gradient-to-b from-love/45 to-love/70" />
                 </div>
-                <span className="shrink-0 text-caption font-bold text-accent tabular-nums">
-                  {upcomingBanner.subtitle}
-                </span>
+
+                <div className="relative z-10 flex flex-col items-center justify-center px-3">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {counterMode === "days" ? (
+                      <motion.div
+                        key="days"
+                        initial={{ opacity: 0, y: 8, scale: 0.94 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.94 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 30,
+                        }}
+                        className="flex flex-col items-center"
+                      >
+                        <span className="text-[64px] font-extrabold leading-none tracking-tighter text-text tabular-nums drop-shadow-sm">
+                          {duration.totalDays}
+                        </span>
+                        <span className="mt-1.5 text-body-sm font-bold text-text/95">
+                          ngày bên nhau
+                        </span>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="clock"
+                        initial={{ opacity: 0, y: 8, scale: 0.94 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.94 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 30,
+                        }}
+                        className="flex flex-col items-center gap-1"
+                      >
+                        <span className="text-caption font-semibold text-text/85 tabular-nums">
+                          {duration.years} năm · {duration.months} tháng ·{" "}
+                          {duration.days} ngày
+                        </span>
+                        <span className="text-title-lg font-extrabold leading-none tracking-wider text-text tabular-nums drop-shadow-sm">
+                          {pad(duration.hours)}:{pad(duration.minutes)}:
+                          {pad(duration.seconds)}
+                        </span>
+                        <span className="text-[11px] font-semibold text-accent">
+                          từng giây bên nhau
+                        </span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </div>
 
-              <p className="text-[11px] text-text-muted/70">
-                Bên nhau từ {formatIsoDateVi(loveStartDate)}
-              </p>
-            </div>
+              {/* Thanh tiến trình mảnh chuẩn iOS */}
+              <div className="w-full space-y-2">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+                  <div
+                    style={{ width: `${progressPercent}%` }}
+                    className="h-full rounded-full bg-accent transition-[width] duration-500"
+                  />
+                </div>
+                <div className="flex items-center justify-between text-caption">
+                  <span className="truncate font-semibold text-text">
+                    {upcomingBanner.label}
+                  </span>
+                  <span className="shrink-0 font-bold text-text-muted tabular-nums">
+                    {upcomingBanner.subtitle}
+                  </span>
+                </div>
+              </div>
+            </motion.button>
+
+            <p className="text-caption text-text-subtle">
+              Bên nhau từ {formatIsoDateVi(loveStartDate)} • Chạm thẻ để đổi đồng hồ
+            </p>
           </div>
         ) : (
-          /* ==================== TAB 2: KỶ NIỆM PHOTO SCRAPBOOK ==================== */
+          /* ==================== TAB 2: KỶ NIỆM LOCKET CARD ==================== */
           <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 py-1">
             {showAddMilestone ? (
               <form
                 onSubmit={handleAddMilestoneSubmit}
-                className="flex flex-col gap-2.5 rounded-card bg-text/[0.06] p-3.5 backdrop-blur-md"
+                className="flex flex-col gap-2.5 rounded-card bg-surface p-4"
               >
                 <div className="flex items-center justify-between">
                   <p className="text-body-sm font-bold text-text">
@@ -581,18 +677,17 @@ export function LoveHubSheet({
                   <button
                     type="button"
                     onClick={() => setShowAddMilestone(false)}
-                    className="text-caption text-text-muted hover:text-text cursor-pointer"
+                    className="text-caption font-semibold text-text-muted hover:text-text cursor-pointer"
                   >
                     Hủy
                   </button>
                 </div>
 
-                {/* Chọn ảnh nhanh từ kho Locket */}
                 {locketPhotos.length > 0 ? (
                   <div className="space-y-1.5">
                     <span className="flex items-center gap-1.5 px-1 text-[11px] font-semibold text-text-muted">
-                      <ImageIcon className="size-3.5" strokeWidth={2} />
-                      Chọn ảnh từ Locket (tùy chọn)
+                      <LocketGalleryIcon className="size-3.5" />
+                      Chọn ảnh từ Locket
                     </span>
                     <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
                       {locketPhotos.slice(0, 12).map((p) => {
@@ -613,7 +708,7 @@ export function LoveHubSheet({
                             className={cn(
                               "relative size-14 shrink-0 overflow-hidden rounded-thumb transition-transform active:scale-95 cursor-pointer",
                               selected
-                                ? "ring-2 ring-accent ring-offset-2 ring-offset-bg"
+                                ? "ring-2 ring-accent ring-offset-2 ring-offset-surface"
                                 : "opacity-75 hover:opacity-100",
                             )}
                           >
@@ -635,14 +730,16 @@ export function LoveHubSheet({
                   maxLength={120}
                   value={mTitle}
                   onChange={(e) => setMTitle(e.target.value)}
-                  placeholder="Tên kỷ niệm (vd: Chuyến đi Đà Lạt)"
+                  placeholder="Tên kỷ niệm"
+                  containerClassName="bg-surface-2"
                 />
 
                 <Input
                   type="date"
                   value={mDate}
                   onChange={(e) => setMDate(e.target.value)}
-                  leftIcon={<Calendar className="size-4" />}
+                  leftIcon={<LocketCalendarIcon className="size-4" />}
+                  containerClassName="bg-surface-2"
                 />
 
                 <Input
@@ -651,21 +748,22 @@ export function LoveHubSheet({
                   value={mDesc}
                   onChange={(e) => setMDesc(e.target.value)}
                   placeholder="Ghi chú ngắn (tùy chọn)"
+                  containerClassName="bg-surface-2"
                 />
 
                 <button
                   type="button"
                   onClick={() => setMRecurring((v) => !v)}
                   className={cn(
-                    "flex items-center justify-between rounded-full px-4 py-2 text-caption font-semibold transition-colors cursor-pointer",
+                    "flex items-center justify-between rounded-full px-4 py-2.5 text-caption font-semibold transition-colors cursor-pointer",
                     mRecurring
-                      ? "bg-love-soft text-love"
-                      : "bg-bg/60 text-text-muted",
+                      ? "bg-surface-2 text-accent"
+                      : "bg-bg text-text-muted",
                   )}
                 >
                   <span className="inline-flex items-center gap-1.5">
-                    <Repeat className="size-3.5" strokeWidth={2} />
-                    Lặp lại hàng năm (đếm ngược)
+                    <LocketRepeatIcon className="size-3.5" />
+                    Lặp lại hàng năm
                   </span>
                   <span>{mRecurring ? "Bật" : "Tắt"}</span>
                 </button>
@@ -686,10 +784,10 @@ export function LoveHubSheet({
               {milestones.length === 0 ? (
                 <div className="flex h-full items-center justify-center">
                   <EmptyState
-                    icon={<Calendar className="size-6" strokeWidth={2} />}
+                    icon={<LocketCalendarIcon className="size-6" />}
                     title="Chưa có kỷ niệm nào"
-                    description="Chạm nút lưu trên ảnh Locket hoặc thêm cột mốc đầu tiên của hai bạn."
-                    className="border-0 bg-text/[0.04]"
+                    description="Bấm nút lưu trên ảnh Locket hoặc thêm cột mốc đầu tiên của hai bạn."
+                    className="border-0 bg-surface"
                   />
                 </div>
               ) : (
@@ -702,11 +800,10 @@ export function LoveHubSheet({
                     );
 
                     if (item.signedCoverUrl) {
-                      /* Thẻ ảnh Scrapbook lớn 16:10 (Apple Photos style) */
                       return (
                         <div
                           key={item.id}
-                          className="relative aspect-[16/10] w-full overflow-hidden rounded-card bg-surface"
+                          className="relative aspect-[16/10] w-full overflow-hidden rounded-[32px] bg-surface"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -715,44 +812,41 @@ export function LoveHubSheet({
                             className="absolute inset-0 size-full object-cover"
                             loading="lazy"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-bg/90 via-bg/25 to-transparent" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-bg/85 via-bg/20 to-transparent" />
 
-                          <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                          <div className="absolute top-3.5 left-3.5 flex items-center gap-1.5">
                             <span
                               className={cn(
-                                "rounded-full px-2.5 py-1 text-[11px] font-bold backdrop-blur-md tabular-nums",
-                                delta.status === "today"
-                                  ? "bg-love text-text"
-                                  : delta.status === "upcoming"
-                                    ? "bg-accent text-accent-fg"
-                                    : "bg-overlay text-text",
+                                "rounded-full px-3 py-1 text-[11px] font-bold backdrop-blur-md tabular-nums",
+                                delta.status === "upcoming" ||
+                                  delta.status === "today"
+                                  ? "bg-accent text-accent-fg"
+                                  : "bg-overlay text-text",
                               )}
                             >
                               {delta.label}
                             </span>
                             {item.isRecurring ? (
                               <span
-                                className="flex size-6 items-center justify-center rounded-full bg-overlay text-love backdrop-blur-md"
+                                className="flex size-6 items-center justify-center rounded-full bg-overlay text-text backdrop-blur-md"
                                 aria-label="Lặp hàng năm"
                               >
-                                <Repeat className="size-3" strokeWidth={2.5} />
+                                <LocketRepeatIcon className="size-3" />
                               </span>
                             ) : null}
                           </div>
 
-                          <div className="absolute top-2.5 right-2.5">
+                          <div className="absolute top-3 right-3">
                             <IconButton
                               label="Xóa kỷ niệm"
                               variant="overlay"
                               onClick={() => void onDeleteMilestone(item.id)}
-                              icon={
-                                <Trash2 className="size-4" strokeWidth={2} />
-                              }
+                              icon={<LocketTrashIcon className="size-4" />}
                             />
                           </div>
 
                           <div className="absolute inset-x-4 bottom-3.5">
-                            <p className="truncate text-body font-bold text-text drop-shadow-sm">
+                            <p className="truncate text-body font-bold text-text">
                               {item.title}
                             </p>
                             <p className="mt-0.5 text-caption text-text/80 tabular-nums">
@@ -764,11 +858,10 @@ export function LoveHubSheet({
                       );
                     }
 
-                    /* Thẻ kỷ niệm không có ảnh bìa (tối giản không viền cứng) */
                     return (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between gap-3 rounded-card bg-text/[0.06] px-4 py-3.5 backdrop-blur-md"
+                        className="flex items-center justify-between gap-3 rounded-card bg-surface px-4 py-3.5"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
@@ -776,11 +869,7 @@ export function LoveHubSheet({
                               {item.title}
                             </p>
                             {item.isRecurring ? (
-                              <Repeat
-                                className="size-3.5 shrink-0 text-love"
-                                strokeWidth={2}
-                                aria-label="Lặp hàng năm"
-                              />
+                              <LocketRepeatIcon className="size-3.5 shrink-0 text-accent" />
                             ) : null}
                           </div>
                           {item.description ? (
@@ -795,11 +884,10 @@ export function LoveHubSheet({
                             <span
                               className={cn(
                                 "font-bold tabular-nums",
-                                delta.status === "today"
-                                  ? "text-love"
-                                  : delta.status === "upcoming"
-                                    ? "text-accent"
-                                    : "text-text-muted",
+                                delta.status === "upcoming" ||
+                                  delta.status === "today"
+                                  ? "text-accent"
+                                  : "text-text-muted",
                               )}
                             >
                               • {delta.label}
@@ -812,10 +900,7 @@ export function LoveHubSheet({
                           variant="ghost"
                           onClick={() => void onDeleteMilestone(item.id)}
                           icon={
-                            <Trash2
-                              className="size-4 text-text-muted hover:text-danger"
-                              strokeWidth={2}
-                            />
+                            <LocketTrashIcon className="size-4 text-text-muted hover:text-danger" />
                           }
                         />
                       </div>
@@ -830,7 +915,7 @@ export function LoveHubSheet({
                 <Button
                   size="md"
                   onClick={() => setShowAddMilestone(true)}
-                  icon={<Plus className="size-4" strokeWidth={2.2} />}
+                  icon={<LocketPlusIcon className="size-4" />}
                 >
                   Thêm kỷ niệm
                 </Button>

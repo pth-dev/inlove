@@ -16,7 +16,7 @@ export function AppShell({
   return (
     <div
       className={cn(
-        "mx-auto flex h-full w-full max-w-app flex-col overflow-hidden bg-bg px-4 pb-safe text-text",
+        "mx-auto flex h-full w-full max-w-app flex-col overflow-hidden bg-canvas px-4 pb-safe text-ink",
         !disableTopSafe && "pt-safe",
         className,
       )}

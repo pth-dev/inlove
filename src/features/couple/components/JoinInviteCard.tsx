@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Heart } from "lucide-react";
+import { LocketHeartIcon } from "@/components/icons/LocketIcons";
 import { Avatar, Button, Pill } from "@/components/ui";
 import { acceptInviteAction } from "@/features/couple/actions";
 import { createClient } from "@/lib/supabase/client";
@@ -33,17 +33,16 @@ export function JoinInviteCard({
   if (!isValid) {
     return (
       <div className="flex h-full flex-col items-center justify-between py-6 text-center">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
+          <span className="flex size-8 items-center justify-center rounded-[10px] bg-accent text-accent-fg">
+            <LocketHeartIcon className="size-4" />
+          </span>
           <span className="text-title-lg font-extrabold tracking-tight text-text">
             Inlove
           </span>
-          <Heart className="size-6 fill-love text-love" strokeWidth={2} />
         </div>
 
         <div className="flex flex-col items-center gap-3 px-2">
-          <span className="flex size-14 items-center justify-center rounded-full bg-surface border border-border text-danger">
-            <AlertCircle className="size-7" strokeWidth={2} />
-          </span>
           <h1 className="text-title text-text">Link mời không còn hiệu lực</h1>
           <p className="text-body-sm text-text-muted">
             Link này đã được sử dụng hoặc đã bị thay thế bằng link mới. Hãy nhờ
@@ -108,11 +107,13 @@ export function JoinInviteCard({
         {isSignedIn && currentUserName ? (
           <Pill tone="default">Đã đăng nhập • {currentUserName}</Pill>
         ) : null}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
+          <span className="flex size-8 items-center justify-center rounded-[10px] bg-accent text-accent-fg">
+            <LocketHeartIcon className="size-4" />
+          </span>
           <span className="text-title-lg font-extrabold tracking-tight text-text">
             Inlove
           </span>
-          <Heart className="size-6 fill-love text-love" strokeWidth={2} />
         </div>
       </div>
 
@@ -124,8 +125,8 @@ export function JoinInviteCard({
             size="xl"
             ring="love"
           />
-          <span className="absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full bg-love-soft border border-love/40 shadow-glow-love">
-            <Heart className="size-4 fill-love text-love" strokeWidth={2} />
+          <span className="absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full bg-accent text-accent-fg">
+            <LocketHeartIcon className="size-4" />
           </span>
         </div>
 
@@ -151,7 +152,7 @@ export function JoinInviteCard({
             fullWidth
             loading={isPending}
             onClick={handleAccept}
-            icon={<Heart className="size-5" strokeWidth={2} />}
+            icon={<LocketHeartIcon className="size-5" />}
           >
             Kết nối ngay
           </Button>

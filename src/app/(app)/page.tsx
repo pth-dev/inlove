@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { AppShell } from "@/components/layout";
-import { Spinner } from "@/components/ui";
+import { HomeShellSkeleton } from "@/components/layout/HomeShellSkeleton";
 import { getAuthCoupleState } from "@/features/couple/queries";
 import { LocketFeedWorkspace } from "@/features/locket/components/LocketFeedWorkspace";
 import {
@@ -10,7 +9,10 @@ import {
 } from "@/features/locket/queries";
 import type { LocketMember } from "@/features/locket/types";
 import type { LoveMemberProfile } from "@/features/love/components/LoveHubSheet";
-import { getCoupleMilestones } from "@/features/memories/queries";
+import {
+  getCoupleBucketItems,
+  getCoupleMilestones,
+} from "@/features/memories/queries";
 import { createClient } from "@/lib/supabase/server";
 
 async function resolveAvatarUrl(
@@ -47,9 +49,34 @@ async function CameraHomeLoader() {
     redirect("/invite");
   }
 
-  const [myAvatarUrl, partnerAvatarUrl] = await Promise.all([
+  const baseMembers: LocketMember[] = [
+    {
+      id: state.profile.id,
+      displayName: state.profile.nickname || state.profile.display_name,
+      avatarUrl: state.profile.avatar_url,
+    },
+    {
+      id: state.partner.id,
+      displayName: state.partner.nickname || state.partner.display_name,
+      avatarUrl: state.partner.avatar_url,
+    },
+  ];
+
+  // Chạy song song toàn bộ truy vấn dữ liệu + ký URL avatar trong cùng 1 nhịp Promise.all
+  const [
+    myAvatarUrl,
+    partnerAvatarUrl,
+    rawPhotos,
+    chatMessages,
+    milestones,
+    bucketItems,
+  ] = await Promise.all([
     resolveAvatarUrl(state.profile.avatar_url),
     resolveAvatarUrl(state.partner.avatar_url),
+    getCouplePhotos(state.couple.id, baseMembers, 24),
+    getCoupleChatMessages(state.couple.id, baseMembers, 60),
+    getCoupleMilestones(state.couple.id),
+    getCoupleBucketItems(state.couple.id),
   ]);
 
   const currentUserProfile: LoveMemberProfile = {
@@ -68,50 +95,35 @@ async function CameraHomeLoader() {
     birthday: state.partner.birthday,
   };
 
-  const members: LocketMember[] = [
-    {
-      id: currentUserProfile.id,
-      displayName: currentUserProfile.displayName,
-      avatarUrl: currentUserProfile.avatarUrl,
-    },
-    {
-      id: partnerProfile.id,
-      displayName: partnerProfile.displayName,
-      avatarUrl: partnerProfile.avatarUrl,
-    },
-  ];
+  const photos = rawPhotos.map((p) => ({
+    ...p,
+    senderAvatar:
+      p.senderId === currentUserProfile.id
+        ? currentUserProfile.avatarUrl
+        : partnerProfile.avatarUrl,
+  }));
 
-  const [photos, chatMessages, milestones] = await Promise.all([
-    getCouplePhotos(state.couple.id, members, 60),
-    getCoupleChatMessages(state.couple.id, members, 150),
-    getCoupleMilestones(state.couple.id),
-  ]);
+  const pairingCode = `INLOVE-${state.couple.widget_token.slice(0, 6).toUpperCase()}`;
 
   return (
     <LocketFeedWorkspace
       coupleId={state.couple.id}
       loveStartDate={state.couple.love_start_date}
+      pairingCode={pairingCode}
       serverNowIso={new Date().toISOString()}
       currentUser={currentUserProfile}
       partner={partnerProfile}
       initialPhotos={photos}
       initialChatMessages={chatMessages}
       initialMilestones={milestones}
+      initialBucketItems={bucketItems}
     />
   );
 }
 
 export default function AppHomePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="fixed inset-0 h-dvh w-full overflow-hidden bg-bg">
-          <AppShell className="items-center justify-center">
-            <Spinner size="lg" />
-          </AppShell>
-        </div>
-      }
-    >
+    <Suspense fallback={<HomeShellSkeleton />}>
       <CameraHomeLoader />
     </Suspense>
   );

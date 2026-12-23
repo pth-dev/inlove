@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import type { MilestoneItem } from "./types";
+import type { BucketItem, MilestoneItem } from "./types";
 
 const createMilestoneSchema = z.object({
   title: z
@@ -113,6 +113,123 @@ export async function deleteMilestoneAction(
     .delete()
     .eq("id", milestoneId);
 
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath("/");
+  return { ok: true };
+}
+
+const createBucketSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Vui lòng nhập điều muốn làm cùng nhau")
+    .max(160, "Tối đa 160 ký tự"),
+});
+
+export async function createBucketItemAction(input: {
+  title: string;
+}): Promise<{ item?: BucketItem; error?: string }> {
+  const parsed = createBucketSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ.",
+    };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Vui lòng đăng nhập lại." };
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("couple_id")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!profile?.couple_id) {
+    return { error: "Bạn chưa kết nối cặp đôi." };
+  }
+
+  const { data: row, error } = await supabase
+    .from("bucket_items")
+    .insert({
+      couple_id: profile.couple_id,
+      created_by: user.id,
+      title: parsed.data.title,
+      is_completed: false,
+    })
+    .select("*")
+    .single();
+
+  if (error || !row) {
+    return { error: error?.message ?? "Không thể lưu mục mới." };
+  }
+
+  revalidatePath("/");
+  return {
+    item: {
+      id: row.id,
+      coupleId: row.couple_id,
+      createdBy: row.created_by,
+      title: row.title,
+      isCompleted: row.is_completed,
+      completedAt: row.completed_at ?? null,
+      createdAt: row.created_at,
+    },
+  };
+}
+
+export async function toggleBucketItemAction(input: {
+  id: string;
+  isCompleted: boolean;
+}): Promise<{ item?: BucketItem; error?: string }> {
+  if (!z.string().uuid().safeParse(input.id).success) {
+    return { error: "ID mục không hợp lệ." };
+  }
+
+  const supabase = await createClient();
+  const { data: row, error } = await supabase
+    .from("bucket_items")
+    .update({
+      is_completed: input.isCompleted,
+      completed_at: input.isCompleted ? new Date().toISOString() : null,
+    })
+    .eq("id", input.id)
+    .select("*")
+    .single();
+
+  if (error || !row) {
+    return { error: error?.message ?? "Không thể cập nhật trạng thái." };
+  }
+
+  revalidatePath("/");
+  return {
+    item: {
+      id: row.id,
+      coupleId: row.couple_id,
+      createdBy: row.created_by,
+      title: row.title,
+      isCompleted: row.is_completed,
+      completedAt: row.completed_at ?? null,
+      createdAt: row.created_at,
+    },
+  };
+}
+
+export async function deleteBucketItemAction(
+  id: string,
+): Promise<{ ok?: boolean; error?: string }> {
+  if (!z.string().uuid().safeParse(id).success) {
+    return { error: "ID mục không hợp lệ." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("bucket_items").delete().eq("id", id);
   if (error) {
     return { error: error.message };
   }

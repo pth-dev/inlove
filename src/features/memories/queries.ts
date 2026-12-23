@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import type { MilestoneItem } from "./types";
+import type { BucketItem, MilestoneItem } from "./types";
 
 const SIGNED_URL_TTL_SECONDS = 60 * 60;
 
@@ -43,4 +43,33 @@ export async function getCoupleMilestones(
     isRecurring: row.is_recurring,
     createdAt: row.created_at,
   }));
+}
+
+export async function getCoupleBucketItems(
+  coupleId: string,
+): Promise<BucketItem[]> {
+  try {
+    const supabase = await createClient();
+    const { data: rows, error } = await supabase
+      .from("bucket_items")
+      .select("*")
+      .eq("couple_id", coupleId)
+      .order("is_completed", { ascending: true })
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error || !rows) return [];
+
+    return rows.map((row) => ({
+      id: row.id,
+      coupleId: row.couple_id,
+      createdBy: row.created_by,
+      title: row.title,
+      isCompleted: row.is_completed,
+      completedAt: row.completed_at ?? null,
+      createdAt: row.created_at,
+    }));
+  } catch {
+    return [];
+  }
 }

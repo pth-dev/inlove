@@ -3,18 +3,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils/cn";
 
 const iconButtonVariants = cva(
-  "inline-flex items-center justify-center rounded-full transition-transform active:scale-95 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg cursor-pointer select-none",
+  "inline-flex items-center justify-center rounded-full transition-transform active:scale-95 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas cursor-pointer select-none",
   {
     variants: {
       variant: {
-        surface: "bg-surface text-text hover:bg-surface-2",
-        ghost: "bg-transparent text-text hover:bg-surface",
-        overlay: "bg-overlay text-text backdrop-blur-md",
-        love: "bg-surface-2 text-accent",
+        surface:
+          "bg-surface border border-line text-ink-sec hover:bg-surface-high hover:text-ink",
+        ghost:
+          "bg-transparent text-ink-sec hover:bg-surface-high hover:text-ink",
+        overlay: "bg-overlay text-primary-fg backdrop-blur-md",
+        love: "bg-primary-soft text-primary",
       },
       size: {
         md: "size-11",
-        lg: "size-13",
+        lg: "size-12",
       },
     },
     defaultVariants: {

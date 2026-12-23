@@ -45,37 +45,29 @@ export async function getAuthCoupleState(): Promise<AuthCoupleState> {
     };
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
+  // Tận dụng RLS (profiles_select_self_or_partner & couples_select_member)
+  // để tải song song cả couple và 2 hồ sơ thành viên trong đúng 1 vòng gọi mạng.
+  const [{ data: couple }, { data: members }] = await Promise.all([
+    supabase.from("couples").select("*").maybeSingle(),
+    supabase.from("profiles").select("*"),
+  ]);
+
+  const list = members ?? [];
+  const profile = list.find((m) => m.id === user.id) ?? null;
 
   if (!profile?.couple_id) {
     return {
       configured: true,
       user: { id: user.id, email: user.email ?? null },
-      profile: profile ?? null,
+      profile,
       partner: null,
       couple: null,
       memberCount: 0,
     };
   }
 
-  const [{ data: couple }, { data: members }] = await Promise.all([
-    supabase
-      .from("couples")
-      .select("*")
-      .eq("id", profile.couple_id)
-      .maybeSingle(),
-    supabase
-      .from("profiles")
-      .select("*")
-      .eq("couple_id", profile.couple_id),
-  ]);
-
-  const list = members ?? [];
-  const partner = list.find((m) => m.id !== user.id) ?? null;
+  const coupleMembers = list.filter((m) => m.couple_id === profile.couple_id);
+  const partner = coupleMembers.find((m) => m.id !== user.id) ?? null;
 
   return {
     configured: true,
@@ -83,7 +75,7 @@ export async function getAuthCoupleState(): Promise<AuthCoupleState> {
     profile,
     partner,
     couple: couple ?? null,
-    memberCount: list.length,
+    memberCount: coupleMembers.length,
   };
 }
 

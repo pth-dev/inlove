@@ -1,38 +1,32 @@
----
-trigger: always_on
----
+# Inlove Design System — Bắt buộc (Warm Editorial 60–30–10)
 
-# Inlove Design System — bắt buộc
+> **Rule số 1: CẤM emoji trong UI chrome.** Không dùng emoji trong text, nút bấm, tiêu đề, push, dữ liệu mẫu (dùng icon `lucide-react`). **Ngoại lệ duy nhất**: Thanh thả cảm xúc trên ảnh và mưa reaction dùng bộ Apple iPhone Emoji PNG cục bộ (`public/reactions/*.png`).
 
-> **Rule số 1: CẤM emoji trong UI chrome.** Không dùng emoji trong text, nút bấm, tiêu đề, push, dữ liệu mẫu (dùng icon `lucide-react`). **Ngoại lệ duy nhất**: Reaction thả cảm xúc trên ảnh dùng bộ Apple iPhone Emoji (`public/reactions/*.png`).
+Tokens định nghĩa trong `src/app/globals.css` (`:root`, `html.dark`, `@theme inline`). Hỗ trợ song song **Dark Mode (`#171413` Warm Espresso)** và **Light Mode (`#FAF8F5` Warm Paper)**.
 
-Nguồn đầy đủ: `docs/design-system.md`. Tokens định nghĩa trong `src/app/globals.css` (`@theme`).
+## Bốn điều cấm "AI UI"
+1. Không dùng gradient sặc sỡ trên nút, viền avatar, thanh tiến độ hay nền card.
+2. Không dùng glow/neon shadow (`shadow-glow-*`, `radial-gradient` phát sáng).
+3. Không tô icon cầu vồng — icon mặc định dùng `text-ink-sec`, chỉ đổi `text-primary` khi active.
+4. Không dùng nền đen tuyền `#000000` (dùng `#171413`) và không dùng nền hồng sến ở Light Mode (dùng `#FAF8F5`).
 
-## Màu (chỉ dùng class token, không hex trong component — chuẩn Locket OLED Dark)
+## Quy tắc phân bổ màu 60–30–10 (Chỉ dùng class token, cấm hex trong component)
 | Class | Ý nghĩa |
 |---|---|
-| `bg-bg` | Nền đen tuyền OLED `#000000` |
-| `bg-surface` / `bg-surface-2` | Bề mặt xám than Apple `#1C1C1E` / `#2C2C2E` (không viền cứng) |
-| `text-text` / `text-text-muted` / `text-text-subtle` | Chữ chính `#FFFFFF` / phụ `#8E8E93` / mờ `#636366` |
-| `bg-accent` + `text-accent-fg` | **Vàng hổ phách Locket `#FFB800`** phẳng (KHÔNG glow): nút chụp, CTA chính |
-| `text-love` | **Đỏ tim Apple `#FF3B30`** tiết chế (chỉ cho icon tim đặc / chấm nhỏ, không làm nền neon) |
-| `bg-overlay` | Caption trên ảnh, backdrop |
+| `bg-canvas` | Nền chính toàn màn hình (`#171413` Dark / `#FAF8F5` Light) |
+| `bg-surface` + `border-line` | Card, modal, sheet (`#23201F` Dark / `#FFFFFF` Light) kèm viền mảnh `1px` |
+| `bg-surface-high` | Input, pill, chip, nút phụ (`#2E2A28` Dark / `#F2EEE8` Light) |
+| `text-ink` / `text-ink-sec` / `text-ink-tert` | 3 cấp chữ chính / phụ / nhãn & giờ |
+| `bg-primary` + `text-primary-fg` | **Terracotta Rose (`#E05A6D` / `#C94256`)**: 1 CTA chính/màn, tab active, vòng/tim đếm ngày yêu, tin nhắn gửi đi |
+| `border-secondary` / `text-secondary` | **Warm Honey (`#E8A838` / `#C47F17`)**: chỉ dùng cho vòng nút chụp Locket (`border-4`), nút Camera ở `BottomNav`, cột mốc sắp tới và mã ghép đôi |
+| `bg-online` / `text-online` | **Soft Sage (`#52B788` / `#2D8A61`)**: chỉ dùng cho chấm Online và mục hoàn thành Bucket List |
+| `bg-overlay` | Pill caption bán trong suốt trên ảnh, backdrop modal |
 
-Không dùng hiệu ứng glow neon (`shadow-glow-*`). Tối đa 1 nút vàng nổi bật / màn hình.
-
-## Icon
-Ưu tiên dùng bộ icon đặc/đậm chuẩn SF Symbols tại `src/components/icons/LocketIcons.tsx` thay cho icon nét mảnh web. Reaction thả cảm xúc trên ảnh dùng bộ Apple iPhone Emoji (`public/reactions/*.png` + `AppleEmojiPickerSheet`).
-
-## Typography
-Font Be Vietnam Pro (`font-sans`). Scale: `text-display` (số ngày), `text-title-lg`, `text-title`, `text-body`, `text-body-sm`, `text-caption`. Số đếm dùng `tabular-nums`.
-
-## Shape
-`rounded-photo` (40px, khung ảnh/camera), `rounded-card` (24px), `rounded-thumb` (12px), `rounded-full` (pill, nút, avatar). Ảnh luôn tỷ lệ 1:1.
-Glow: `shadow-glow-accent` (nút chụp), `shadow-glow-love` (trái tim).
+## Typography & Shape
+- Font **`Inter`** (`font-sans`, subset `vietnamese`), bắt buộc `tabular-nums` cho mọi bộ đếm ngày/giờ/phút/giây.
+- Bo góc nhất quán: Khung ảnh Locket 1:1 `rounded-frame` (`38px`), Card `rounded-card` (`28px`), Input/Control `rounded-2xl` (`16px`), Pill/Nav `rounded-full` / `rounded-[26px]`.
 
 ## Layout & a11y
-- Khung `max-w-app` (430px) giữa màn hình, lề ngang 16px (`px-4`).
-- Safe-area: dùng `pt-safe` / `pb-safe` utilities.
-- Vùng chạm ≥ 44px; nút chụp 80px; `IconButton` luôn có `label`.
-- Animation qua Framer Motion; kiểm tra `useReducedMotion()` cho hiệu ứng lớn (mưa emoji, heartbeat).
-- Icon: lucide-react, stroke 2, size 24 (top bar) / 28 (camera controls).
+- Khung `max-w-app` (`430px`) giữa màn hình, lề ngang `16px` (`px-4`), tôn trọng `pt-safe` / `pb-safe`.
+- Vùng chạm >= `44px`; nút chụp `80px`; `IconButton` luôn có `label`.
+- Tôn trọng `useReducedMotion()` cho hiệu ứng lớn.

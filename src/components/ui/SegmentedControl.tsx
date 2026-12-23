@@ -28,7 +28,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="tablist"
       className={cn(
-        "relative inline-flex items-center rounded-full bg-text/[0.07] p-1 backdrop-blur-md",
+        "relative inline-flex items-center rounded-full border border-line bg-surface-high p-1",
         className,
       )}
     >
@@ -43,7 +43,7 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(opt.value)}
             className={cn(
               "relative min-h-9 rounded-full px-4 text-body-sm font-semibold transition-colors cursor-pointer select-none",
-              active ? "text-accent-fg" : "text-text-muted hover:text-text",
+              active ? "text-primary-fg" : "text-ink-sec hover:text-ink",
             )}
           >
             {active ? (
@@ -55,7 +55,7 @@ export function SegmentedControl<T extends string>({
                   damping: 32,
                   mass: 0.8,
                 }}
-                className="absolute inset-0 rounded-full bg-accent"
+                className="absolute inset-0 rounded-full bg-primary"
               />
             ) : null}
             <span className="relative z-10">{opt.label}</span>

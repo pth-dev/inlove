@@ -4,18 +4,20 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-transform active:scale-95 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg cursor-pointer select-none",
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-transform active:scale-95 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas cursor-pointer select-none",
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-fg font-bold hover:brightness-105",
-        secondary: "bg-surface text-text hover:bg-surface-2",
-        ghost: "bg-transparent text-text-muted hover:text-text hover:bg-surface",
-        danger: "bg-danger text-text",
+        primary: "bg-primary text-primary-fg hover:opacity-95",
+        secondary:
+          "bg-surface-high text-ink border border-line hover:border-line-strong",
+        ghost:
+          "bg-transparent text-ink-sec hover:text-ink hover:bg-surface-high",
+        danger: "bg-danger text-primary-fg",
       },
       size: {
         md: "min-h-11 px-5 text-body-sm",
-        lg: "min-h-[54px] px-6 text-body",
+        lg: "min-h-[52px] px-6 text-body",
       },
       fullWidth: {
         true: "w-full",

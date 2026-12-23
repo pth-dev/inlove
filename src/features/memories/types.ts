@@ -9,3 +9,13 @@ export interface MilestoneItem {
   isRecurring: boolean;
   createdAt: string;
 }
+
+export interface BucketItem {
+  id: string;
+  coupleId: string;
+  createdBy: string;
+  title: string;
+  isCompleted: boolean;
+  completedAt: string | null;
+  createdAt: string;
+}
